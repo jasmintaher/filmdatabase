@@ -23,4 +23,18 @@ router.put("/:id", filmsController.updateFilm);
 // DELETE /films/:id
 router.delete("/:id", filmsController.deleteFilm);
 
+
+// ---------- FILM-ACTOR RELATIONS ---------- //
+// Get all actors associated with a film
+// GET /films/:id/actors
+router.get("/:id/actors", filmsController.getActorsByFilmId);
+
+// Add an actor to a film
+// POST /films/:id/actors
+router.post("/:id/actors", filmsController.addActorToFilm);
+
+// Remove an actor from a film
+// DELETE /films/:id/actors/:actorId
+router.delete("/:id/actors/:actorId", filmsController.removeActorFromFilm);
+
 export default router;

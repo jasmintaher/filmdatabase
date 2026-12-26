@@ -85,6 +85,46 @@ export async function deleteFilm(id) {
         "DELETE FROM films WHERE id = $1 RETURNING *",
         [id]
     );
-    
+
+    return deleteResult.rows[0];
+}
+
+
+// ---------- FILM-ACTOR RELATIONS ---------- //
+// Get all actors associated with a film
+export async function getActorsByFilmId(id) {
+    const all = await db.query(
+        `SELECT actors.*
+        FROM actors
+        INNER JOIN film_actors
+            ON actors.id = film_actors.actor_id
+        WHERE film_actors.film_id = $1`,
+        [id]
+    );
+
+    return all.rows;
+}
+
+// Add an actor to a film
+export async function addActorToFilm(filmId, actorId) {
+    const createResult = await db.query(
+        `INSERT INTO film_actors (film_id, actor_id)
+        VALUES ($1, $2)
+        RETURNING *`,
+        [filmId, actorId]
+    );
+
+    return createResult.rows[0];
+}
+
+// Remove an actor from a film
+export async function removeActorFromFilm(filmId, actorId) {
+    const deleteResult = await db.query(
+        `DELETE FROM film_actors
+        WHERE film_id = $1 AND actor_id = $2
+        RETURNING *`,
+        [filmId, actorId]
+    );
+
     return deleteResult.rows[0];
 }

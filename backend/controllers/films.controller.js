@@ -57,3 +57,48 @@ export async function deleteFilm(req, res) {
 
     res.status(204).send();
 }
+
+
+// ---------- FILM-ACTOR RELATIONS ---------- //
+// Get all actors associated with a film
+export async function getActorsByFilmId(req, res) {
+    const id = req.params.id;
+
+    const one = await filmsRepository.getFilmById(id);
+
+    if (!one) {
+        const error = new Error("Film not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    const all = await filmsRepository.getActorsByFilmId(id);
+
+    res.status(200).json(all);
+}
+
+// Add an actor to a film
+export async function addActorToFilm(req, res) {
+    const filmId = req.params.id;
+    const actorId = req.body.actor_id;
+
+    const createdRelation = await filmsRepository.addActorToFilm(filmId, actorId);
+
+    res.status(201).json(createdRelation);
+}
+
+// Remove an actor from a film
+export async function removeActorFromFilm(req, res) {
+    const filmId = req.params.id;
+    const actorId = req.params.actorId;
+
+    const deletedRelation = await filmsRepository.removeActorFromFilm(filmId, actorId);
+
+    if (!deletedRelation) {
+        const error = new Error("Film-actor relation not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    res.status(204).send();
+}
