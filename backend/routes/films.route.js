@@ -37,4 +37,18 @@ router.post("/:id/actors", filmsController.addActorToFilm);
 // DELETE /films/:id/actors/:actorId
 router.delete("/:id/actors/:actorId", filmsController.removeActorFromFilm);
 
+
+// ---------- FILM-GENRE RELATIONS ---------- //
+// Get all genres associated with a film
+// GET /films/:id/genres
+router.get("/:id/genres", filmsController.getGenresByFilmId);
+
+// Add a genre to a film
+// POST /films/:id/genres
+router.post("/:id/genres", filmsController.addGenreToFilm);
+
+// Remove a genre from a film
+// DELETE /films/:id/genres/:genreId
+router.delete("/:id/genres/:genreId", filmsController.removeGenreFromFilm);
+
 export default router;

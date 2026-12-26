@@ -102,3 +102,48 @@ export async function removeActorFromFilm(req, res) {
 
     res.status(204).send();
 }
+
+
+// ---------- FILM-GENRE RELATIONS ---------- //
+// Get all genres associated with a film
+export async function getGenresByFilmId(req, res) {
+    const id = req.params.id;
+
+    const one = await filmsRepository.getFilmById(id);
+
+    if (!one) {
+        const error = new Error("Film not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    const all = await filmsRepository.getGenresByFilmId(id);
+
+    res.status(200).json(all);
+}
+
+// Add a genre to a film
+export async function addGenreToFilm(req, res) {
+    const filmId = req.params.id;
+    const genreId = req.body.genre_id;
+
+    const createdRelation = await filmsRepository.addGenreToFilm(filmId, genreId);
+
+    res.status(201).json(createdRelation);
+}
+
+// Remove a genre from a film
+export async function removeGenreFromFilm(req, res) {
+    const filmId = req.params.id;
+    const genreId = req.params.genreId;
+
+    const deletedRelation = await filmsRepository.removeGenreFromFilm(filmId, genreId);
+
+    if (!deletedRelation) {
+        const error = new Error("Film-genre relation not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    res.status(204).send();
+}

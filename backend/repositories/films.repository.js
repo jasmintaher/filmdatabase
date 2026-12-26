@@ -128,3 +128,40 @@ export async function removeActorFromFilm(filmId, actorId) {
 
     return deleteResult.rows[0];
 }
+
+
+// ---------- FILM-GENRE RELATIONS ---------- //
+// Get all genres associated with a film
+export async function getGenresByFilmId(id) {
+    const all = await db.query(
+        `SELECT genres.*
+        FROM genres
+        INNER JOIN film_genres
+            ON genres.id = film_genres.genre_id
+        WHERE film_genres.film_id = $1`,
+        [id]
+    );
+    return all.rows;
+}
+
+// Add a genre to a film
+export async function addGenreToFilm(filmId, genreId) {
+    const createResult = await db.query(
+        `INSERT INTO film_genres (film_id, genre_id)
+        VALUES ($1, $2)
+        RETURNING *`,
+        [filmId, genreId]
+    );
+    return createResult.rows[0];
+}
+
+// Remove a genre from a film
+export async function removeGenreFromFilm(filmId, genreId) {
+    const deleteResult = await db.query(
+        `DELETE FROM film_genres
+        WHERE film_id = $1 AND genre_id = $2
+        RETURNING *`,
+        [filmId, genreId]
+    );
+    return deleteResult.rows[0];
+}
