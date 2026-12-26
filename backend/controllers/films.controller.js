@@ -1,0 +1,59 @@
+import * as filmsRepository from "../repositories/films.repository.js";
+
+// Get all films
+export async function getAllFilms(req, res) {
+    const all = await filmsRepository.getAllFilms();
+
+    res.status(200).json(all);
+}
+
+// Get a film by ID
+export async function getFilmById(req, res) {
+    const id = req.params.id;
+    const one = await filmsRepository.getFilmById(id);
+
+    if (!one) {
+        const error = new Error("Film not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    res.status(200).json(one);
+}
+
+// Create a new film
+export async function createFilm(req, res) {
+    const filmData = req.body;
+    const createdFilm = await filmsRepository.createFilm(filmData);
+
+    res.status(201).json(createdFilm);
+}
+
+// Update an existing film
+export async function updateFilm(req, res) {
+    const id = req.params.id;
+    const filmData = req.body;
+    const updatedFilm = await filmsRepository.updateFilm(id, filmData);
+
+    if (!updatedFilm) {
+        const error = new Error("Film not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    res.status(200).json(updatedFilm);
+}
+
+// Delete an existing film
+export async function deleteFilm(req, res) {
+    const id = req.params.id;
+    const deletedFilm = await filmsRepository.deleteFilm(id);
+
+    if (!deletedFilm) {
+        const error = new Error("Film not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    res.status(204).send();
+}

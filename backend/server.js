@@ -6,6 +6,7 @@ import pool from "./db.js";
 import directorsRoutes from "./routes/directors.route.js";
 import actorsRoutes from "./routes/actors.route.js";
 import genresRoutes from "./routes/genres.route.js";
+import filmsRoutes from "./routes/films.route.js";
 
 //SERVER
 const app = express();
@@ -19,6 +20,8 @@ app.use("/directors", directorsRoutes);
 app.use("/actors", actorsRoutes);
 // GENRES Routes
 app.use("/genres", genresRoutes);
+// FILMS Routes
+app.use("/films", filmsRoutes);
 
 // Test server
 app.get("/", (req, res) => {
