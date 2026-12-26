@@ -72,3 +72,17 @@ export async function deleteDirector(id) {
 
     return deleteResult.rows[0];
 }
+
+
+// ---------- DIRECTOR'S FILMS ---------- //
+// Get all films associated with a director
+export async function getFilmsByDirectorId(id) {
+    const all = await db.query(
+        `SELECT *
+        FROM films
+        WHERE film_director_id = $1`,
+        [id]
+    );
+
+    return all.rows;
+}

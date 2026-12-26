@@ -18,7 +18,12 @@ export async function getDirectorById(req, res) {
         throw error;
     }
 
-    res.status(200).json(one);
+    const films = await directorsRepository.getFilmsByDirectorId(id);
+
+    res.status(200).json({
+        ...one,
+        films
+    });
 }
 
 // Create a new director

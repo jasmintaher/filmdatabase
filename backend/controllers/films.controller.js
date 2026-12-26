@@ -1,4 +1,5 @@
 import * as filmsRepository from "../repositories/films.repository.js";
+import * as directorsRepository from "../repositories/directors.repository.js";
 
 // Get all films
 export async function getAllFilms(req, res) {
@@ -18,7 +19,16 @@ export async function getFilmById(req, res) {
         throw error;
     }
 
-    res.status(200).json(one);
+    const director = await directorsRepository.getDirectorById(one.film_director_id);
+    const actors = await filmsRepository.getActorsByFilmId(id);
+    const genres = await filmsRepository.getGenresByFilmId(id);
+
+    res.status(200).json({
+        ...one,
+        director,
+        actors,
+        genres
+    });
 }
 
 // Create a new film

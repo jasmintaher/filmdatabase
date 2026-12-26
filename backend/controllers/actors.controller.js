@@ -18,7 +18,12 @@ export async function getActorById(req, res) {
         throw error;
     }
 
-    res.status(200).json(one);
+    const films = await actorsRepository.getFilmsByActorId(id);
+
+    res.status(200).json({
+        ...one,
+        films
+    });
 }
 
 // Create a new actor

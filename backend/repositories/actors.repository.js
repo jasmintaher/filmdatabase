@@ -72,3 +72,19 @@ export async function deleteActor(id) {
 
     return deleteResult.rows[0];
 }
+
+
+// ---------- ACTOR'S FILMS ---------- //
+// Get all films associated with an actor
+export async function getFilmsByActorId(id) {
+    const all = await db.query(
+        `SELECT films.*
+        FROM films
+        INNER JOIN film_actors
+            ON films.id = film_actors.film_id
+        WHERE film_actors.actor_id = $1`,
+        [id]
+    );
+
+    return all.rows;
+}
