@@ -1,0 +1,74 @@
+import db from "../db.js";
+
+// Get all actors
+export async function getAllActors() {
+    const all = await db.query(
+        "SELECT * FROM actors"
+    );
+
+    return all.rows;
+}
+
+// Get an actor by ID
+export async function getActorById(id) {
+    const one = await db.query(
+        "SELECT * FROM actors WHERE id = $1",
+        [id]
+    );
+
+    return one.rows[0];
+}
+
+// Create a new actor
+export async function createActor(actorData) {
+    const createResult = await db.query(
+        `INSERT INTO actors (
+            actor_firstname,
+            actor_lastname,
+            actor_birthday,
+            actor_portrait
+        )
+        VALUES ($1, $2, $3, $4)
+        RETURNING *`,
+        [
+            actorData.actor_firstname,
+            actorData.actor_lastname,
+            actorData.actor_birthday,
+            actorData.actor_portrait
+        ]
+    );
+    
+    return createResult.rows[0];
+}
+
+// Update an existing actor
+export async function updateActor(id, actorData) {
+    const updateResult = await db.query(
+        `UPDATE actors
+        SET actor_firstname = $1,
+            actor_lastname = $2,
+            actor_birthday = $3,
+            actor_portrait = $4
+        WHERE id = $5
+        RETURNING *`,
+        [
+            actorData.actor_firstname,
+            actorData.actor_lastname,
+            actorData.actor_birthday,
+            actorData.actor_portrait,
+            id
+        ]
+    );
+
+    return updateResult.rows[0];
+}
+
+// Delete an existing actor
+export async function deleteActor(id) {
+    const deleteResult = await db.query(
+        "DELETE FROM actors WHERE id = $1 RETURNING *",
+        [id]
+    );
+
+    return deleteResult.rows[0];
+}

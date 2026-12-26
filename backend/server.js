@@ -3,7 +3,8 @@ import express from "express";
 import cors from "cors";
 import pool from "./db.js";
 
-import directorsRoutes from "./routes/directors.routes.js";
+import directorsRoutes from "./routes/directors.route.js";
+import actorsRoutes from "./routes/actors.route.js";
 
 //SERVER
 const app = express();
@@ -13,6 +14,8 @@ const port = 3000;
 
 // DIRECTORS Routes
 app.use("/directors", directorsRoutes);
+// ACTORS Routes
+app.use("/actors", actorsRoutes);
 
 // Test server
 app.get("/", (req, res) => {

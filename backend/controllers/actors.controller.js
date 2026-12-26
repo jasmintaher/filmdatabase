@@ -1,0 +1,59 @@
+import * as actorsRepository from "../repositories/actors.repository.js";
+
+// Get all actors
+export async function getAllActors(req, res) {
+    const all = await actorsRepository.getAllActors();
+
+    res.status(200).json(all);
+}
+
+// Get an actor by ID
+export async function getActorById(req, res) {
+    const id = req.params.id;
+    const one = await actorsRepository.getActorById(id);
+
+    if (!one) {
+        const error = new Error("Actor not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    res.status(200).json(one);
+}
+
+// Create a new actor
+export async function createActor(req, res) {
+    const actorData = req.body;
+    const createdActor = await actorsRepository.createActor(actorData);
+
+    res.status(201).json(createdActor);
+}
+
+// Update an existing actor
+export async function updateActor(req, res) {
+    const id = req.params.id;
+    const actorData = req.body;
+    const updatedActor = await actorsRepository.updateActor(id, actorData);
+
+    if (!updatedActor) {
+        const error = new Error("Actor not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    res.status(200).json(updatedActor);
+}
+
+// Delete an existing actor
+export async function deleteActor(req, res) {
+    const id = req.params.id;
+    const deletedActor = await actorsRepository.deleteActor(id);
+
+    if (!deletedActor) {
+        const error = new Error("Actor not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    res.status(204).send();
+}
