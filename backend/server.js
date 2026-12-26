@@ -3,13 +3,16 @@ import express from "express";
 import cors from "cors";
 import pool from "./db.js";
 
+import directorsRoutes from "./routes/directors.routes.js";
+
 //SERVER
 const app = express();
 app.use(cors());
 app.use(express.json()); // parse JSON bodies, gør det muligt at modtage JSON
 const port = 3000;
 
-app.use(express.urlencoded({ extended: true }));
+// DIRECTORS Routes
+app.use("/directors", directorsRoutes);
 
 // Test server
 app.get("/", (req, res) => {
