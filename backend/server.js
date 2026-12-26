@@ -1,10 +1,11 @@
-require("dotenv").config();
-
-const express = require("express");
-const pool = require('./db');
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import pool from "./db.js";
 
 //SERVER
 const app = express();
+app.use(cors());
 app.use(express.json()); // parse JSON bodies, gør det muligt at modtage JSON
 const port = 3000;
 
