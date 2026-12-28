@@ -19,7 +19,10 @@ export async function getFilmById(req, res) {
         throw error;
     }
 
-    const director = await directorsRepository.getDirectorById(one.film_director_id);
+    const director = one.film_director_id
+        ? await directorsRepository.getDirectorById(one.film_director_id)
+        : null;
+        
     const actors = await filmsRepository.getActorsByFilmId(id);
     const genres = await filmsRepository.getGenresByFilmId(id);
 
