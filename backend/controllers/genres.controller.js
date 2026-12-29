@@ -1,4 +1,6 @@
 import * as genresRepository from "../repositories/genres.repository.js";
+import { genreDTO } from "../dto/genres.dto.js";
+import { idDTO } from "../dto/common.dto.js";
 
 // Get all genres
 export async function getAllGenres(req, res) {
@@ -9,7 +11,7 @@ export async function getAllGenres(req, res) {
 
 // Get a genre by ID
 export async function getGenreById(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
     const one = await genresRepository.getGenreById(id);
 
     if (!one) {
@@ -23,7 +25,7 @@ export async function getGenreById(req, res) {
 
 // Create a new genre
 export async function createGenre(req, res) {
-    const genreData = req.body;
+    const genreData = genreDTO.parse(req.body);
     const createdGenre = await genresRepository.createGenre(genreData);
 
     res.status(201).json(createdGenre);
@@ -31,8 +33,8 @@ export async function createGenre(req, res) {
 
 // Update an existing genre
 export async function updateGenre(req, res) {
-    const id = req.params.id;
-    const genreData = req.body;
+    const id = idDTO.parse(req.params.id);
+    const genreData = genreDTO.parse(req.body);
     const updatedGenre = await genresRepository.updateGenre(id, genreData);
 
     if (!updatedGenre) {
@@ -46,7 +48,7 @@ export async function updateGenre(req, res) {
 
 // Delete an existing genre
 export async function deleteGenre(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
     const deletedGenre = await genresRepository.deleteGenre(id);
 
     if (!deletedGenre) {

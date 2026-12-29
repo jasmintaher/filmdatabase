@@ -1,4 +1,6 @@
 import * as actorsRepository from "../repositories/actors.repository.js";
+import { actorDTO } from "../dto/actors.dto.js";
+import { idDTO } from "../dto/common.dto.js";
 
 // Get all actors
 export async function getAllActors(req, res) {
@@ -9,7 +11,7 @@ export async function getAllActors(req, res) {
 
 // Get an actor by ID
 export async function getActorById(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
     const one = await actorsRepository.getActorById(id);
 
     if (!one) {
@@ -28,7 +30,7 @@ export async function getActorById(req, res) {
 
 // Create a new actor
 export async function createActor(req, res) {
-    const actorData = req.body;
+    const actorData = actorDTO.parse(req.body);
     const createdActor = await actorsRepository.createActor(actorData);
 
     res.status(201).json(createdActor);
@@ -36,8 +38,8 @@ export async function createActor(req, res) {
 
 // Update an existing actor
 export async function updateActor(req, res) {
-    const id = req.params.id;
-    const actorData = req.body;
+    const id = idDTO.parse(req.params.id);
+    const actorData = actorDTO.parse(req.body);
     const updatedActor = await actorsRepository.updateActor(id, actorData);
 
     if (!updatedActor) {
@@ -51,7 +53,7 @@ export async function updateActor(req, res) {
 
 // Delete an existing actor
 export async function deleteActor(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
     const deletedActor = await actorsRepository.deleteActor(id);
 
     if (!deletedActor) {

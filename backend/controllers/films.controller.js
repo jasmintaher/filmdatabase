@@ -1,5 +1,7 @@
 import * as filmsRepository from "../repositories/films.repository.js";
 import * as directorsRepository from "../repositories/directors.repository.js";
+import { filmDTO, filmActorDTO, filmGenreDTO } from "../dto/films.dto.js";
+import { idDTO } from "../dto/common.dto.js";
 
 // Get all films
 export async function getAllFilms(req, res) {
@@ -10,7 +12,7 @@ export async function getAllFilms(req, res) {
 
 // Get a film by ID
 export async function getFilmById(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
     const one = await filmsRepository.getFilmById(id);
 
     if (!one) {
@@ -36,7 +38,7 @@ export async function getFilmById(req, res) {
 
 // Create a new film
 export async function createFilm(req, res) {
-    const filmData = req.body;
+    const filmData = filmDTO.parse(req.body);
     const createdFilm = await filmsRepository.createFilm(filmData);
 
     res.status(201).json(createdFilm);
@@ -44,8 +46,8 @@ export async function createFilm(req, res) {
 
 // Update an existing film
 export async function updateFilm(req, res) {
-    const id = req.params.id;
-    const filmData = req.body;
+    const id = idDTO.parse(req.params.id);
+    const filmData = filmDTO.parse(req.body);
     const updatedFilm = await filmsRepository.updateFilm(id, filmData);
 
     if (!updatedFilm) {
@@ -59,7 +61,7 @@ export async function updateFilm(req, res) {
 
 // Delete an existing film
 export async function deleteFilm(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
     const deletedFilm = await filmsRepository.deleteFilm(id);
 
     if (!deletedFilm) {
@@ -75,7 +77,7 @@ export async function deleteFilm(req, res) {
 // ---------- FILM-ACTOR RELATIONS ---------- //
 // Get all actors associated with a film
 export async function getActorsByFilmId(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
 
     const one = await filmsRepository.getFilmById(id);
 
@@ -92,8 +94,10 @@ export async function getActorsByFilmId(req, res) {
 
 // Add an actor to a film
 export async function addActorToFilm(req, res) {
-    const filmId = req.params.id;
-    const actorId = req.body.actor_id;
+    const filmId = idDTO.parse(req.params.id);
+
+    const actorData = filmActorDTO.parse(req.body);
+    const actorId = actorData.actor_id;
 
     const createdRelation = await filmsRepository.addActorToFilm(filmId, actorId);
 
@@ -102,8 +106,8 @@ export async function addActorToFilm(req, res) {
 
 // Remove an actor from a film
 export async function removeActorFromFilm(req, res) {
-    const filmId = req.params.id;
-    const actorId = req.params.actorId;
+    const filmId = idDTO.parse(req.params.id);
+    const actorId = idDTO.parse(req.params.actorId);
 
     const deletedRelation = await filmsRepository.removeActorFromFilm(filmId, actorId);
 
@@ -120,7 +124,7 @@ export async function removeActorFromFilm(req, res) {
 // ---------- FILM-GENRE RELATIONS ---------- //
 // Get all genres associated with a film
 export async function getGenresByFilmId(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
 
     const one = await filmsRepository.getFilmById(id);
 
@@ -137,8 +141,10 @@ export async function getGenresByFilmId(req, res) {
 
 // Add a genre to a film
 export async function addGenreToFilm(req, res) {
-    const filmId = req.params.id;
-    const genreId = req.body.genre_id;
+    const filmId = idDTO.parse(req.params.id);
+    
+    const genreData = filmGenreDTO.parse(req.body);
+    const genreId = genreData.genre_id;
 
     const createdRelation = await filmsRepository.addGenreToFilm(filmId, genreId);
 
@@ -147,8 +153,8 @@ export async function addGenreToFilm(req, res) {
 
 // Remove a genre from a film
 export async function removeGenreFromFilm(req, res) {
-    const filmId = req.params.id;
-    const genreId = req.params.genreId;
+    const filmId = idDTO.parse(req.params.id);
+    const genreId = idDTO.parse(req.params.genreId);
 
     const deletedRelation = await filmsRepository.removeGenreFromFilm(filmId, genreId);
 

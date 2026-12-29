@@ -1,4 +1,6 @@
 import * as directorsRepository from "../repositories/directors.repository.js";
+import { directorDTO } from "../dto/directors.dto.js";
+import { idDTO } from "../dto/common.dto.js";
 
 // Get all directors
 export async function getAllDirectors(req, res) {
@@ -9,7 +11,7 @@ export async function getAllDirectors(req, res) {
 
 // Get a director by ID
 export async function getDirectorById(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
     const one = await directorsRepository.getDirectorById(id);
 
     if (!one) {
@@ -28,7 +30,7 @@ export async function getDirectorById(req, res) {
 
 // Create a new director
 export async function createDirector(req, res) {
-    const directorData = req.body;
+    const directorData = directorDTO.parse(req.body);
     const createdDirector = await directorsRepository.createDirector(directorData);
 
     res.status(201).json(createdDirector);
@@ -36,8 +38,8 @@ export async function createDirector(req, res) {
 
 // Update an existing director
 export async function updateDirector(req, res) {
-    const id = req.params.id;
-    const directorData = req.body;
+    const id = idDTO.parse(req.params.id);
+    const directorData = directorDTO.parse(req.body);
     const updatedDirector = await directorsRepository.updateDirector(id, directorData);
 
     if (!updatedDirector) {
@@ -51,7 +53,7 @@ export async function updateDirector(req, res) {
 
 // Delete an existing director
 export async function deleteDirector(req, res) {
-    const id = req.params.id;
+    const id = idDTO.parse(req.params.id);
     const deletedDirector = await directorsRepository.deleteDirector(id);
 
     if (!deletedDirector) {
