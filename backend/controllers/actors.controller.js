@@ -1,6 +1,8 @@
 import * as actorsRepository from "../repositories/actors.repository.js";
+import * as filmsRepository from "../repositories/films.repository.js";
 import { actorDTO } from "../dto/actors.dto.js";
 import { idDTO } from "../dto/common.dto.js";
+import { validateBirthYear } from "../utils/validation.js";
 
 // Get all actors
 export async function getAllActors(req, res) {
@@ -40,6 +42,14 @@ export async function createActor(req, res) {
 export async function updateActor(req, res) {
     const id = idDTO.parse(req.params.id);
     const actorData = actorDTO.parse(req.body);
+
+    // Validate actor's birth year against all associated films
+    const films = await filmsRepository.getFilmsByActorId(id);
+
+    for (const film of films) {
+        validateBirthYear(film.release_year, actorData.actor_birthday);
+    }
+
     const updatedActor = await actorsRepository.updateActor(id, actorData);
 
     if (!updatedActor) {

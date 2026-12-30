@@ -8,6 +8,8 @@ import actorsRoutes from "./routes/actors.route.js";
 import genresRoutes from "./routes/genres.route.js";
 import filmsRoutes from "./routes/films.route.js";
 
+import errorHandler from "./errorhandling/errorhandler.js";
+
 //SERVER
 const app = express();
 app.use(cors());
@@ -46,6 +48,9 @@ app.get("/test-db", async (req, res) => {
         });
     }
 });
+
+// GLOBAL ERROR HANDLING MIDDLEWARE
+app.use(errorHandler);
 
 // START SERVER
 app.listen(port, () => {

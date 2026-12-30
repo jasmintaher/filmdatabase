@@ -1,7 +1,9 @@
 import * as filmsRepository from "../repositories/films.repository.js";
 import * as directorsRepository from "../repositories/directors.repository.js";
+import * as actorsRepository from "../repositories/actors.repository.js";
 import { filmDTO, filmActorDTO, filmGenreDTO } from "../dto/films.dto.js";
 import { idDTO } from "../dto/common.dto.js";
+import { validateBirthYear } from "../utils/validation.js";
 
 // Get all films
 export async function getAllFilms(req, res) {
@@ -36,9 +38,49 @@ export async function getFilmById(req, res) {
     });
 }
 
+// Get all films associated with a director
+export async function getFilmsByDirectorId(id) {
+    const all = await db.query(`
+        SELECT *
+        FROM films
+        WHERE film_director_id = $1
+    `, [id]);
+
+    return all.rows;
+}
+
+// Get all films associated with an actor
+export async function getFilmsByActorId(id) {
+    const all = await db.query(`
+        SELECT films.*
+        FROM films
+        INNER JOIN film_actors
+            ON films.id = film_actors.film_id
+        WHERE film_actors.actor_id = $1
+    `, [id]);
+
+    return all.rows;
+}
+
 // Create a new film
 export async function createFilm(req, res) {
     const filmData = filmDTO.parse(req.body);
+    
+    // Validate director's birth year
+    if (filmData.film_director_id) {
+        const director = await directorsRepository.getDirectorById(
+            filmData.film_director_id
+        );
+
+        if (!director) {
+            const error = new Error("Director not found");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        validateBirthYear(filmData.release_year, director.director_birthday);
+    }
+
     const createdFilm = await filmsRepository.createFilm(filmData);
 
     res.status(201).json(createdFilm);
@@ -48,6 +90,29 @@ export async function createFilm(req, res) {
 export async function updateFilm(req, res) {
     const id = idDTO.parse(req.params.id);
     const filmData = filmDTO.parse(req.body);
+
+    // Validate director's birth year
+    if (filmData.film_director_id) {
+        const director = await directorsRepository.getDirectorById(
+            filmData.film_director_id
+        );
+
+        if (!director) {
+            const error = new Error("Director not found");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        validateBirthYear(filmData.release_year, director.director_birthday);
+    }
+
+    // Validate actors' birth years
+    const actors = await filmsRepository.getActorsByFilmId(id);
+
+    for (const actor of actors) {
+        validateBirthYear(filmData.release_year, actor.actor_birthday);
+    }
+
     const updatedFilm = await filmsRepository.updateFilm(id, filmData);
 
     if (!updatedFilm) {
@@ -98,6 +163,27 @@ export async function addActorToFilm(req, res) {
 
     const actorData = filmActorDTO.parse(req.body);
     const actorId = actorData.actor_id;
+
+    // Check if film exists
+    const film = await filmsRepository.getFilmById(filmId);
+
+    if (!film) {
+        const error = new Error("Film not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // Check if actor exists
+    const actor = await actorsRepository.getActorById(actorId);
+
+    if (!actor) {
+        const error = new Error("Actor not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // Validate actor's birth year
+    validateBirthYear(film.release_year, actor.actor_birthday);
 
     const createdRelation = await filmsRepository.addActorToFilm(filmId, actorId);
 

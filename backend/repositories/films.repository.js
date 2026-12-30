@@ -19,6 +19,30 @@ export async function getFilmById(id) {
     return one.rows[0];
 }
 
+// Get all films associated with a director
+export async function getFilmsByDirectorId(id) {
+    const all = await db.query(`
+        SELECT *
+        FROM films
+        WHERE film_director_id = $1
+    `, [id]);
+
+    return all.rows;
+}
+
+// Get all films associated with an actor
+export async function getFilmsByActorId(id) {
+    const all = await db.query(`
+        SELECT films.*
+        FROM films
+        INNER JOIN film_actors
+            ON films.id = film_actors.film_id
+        WHERE film_actors.actor_id = $1
+    `, [id]);
+
+    return all.rows;
+}
+
 // Create a new film
 export async function createFilm(filmData) {
     const createResult = await db.query(
