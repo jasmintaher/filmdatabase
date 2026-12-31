@@ -1,12 +1,41 @@
 import db from "../db.js";
 
 // Get all directors
-export async function getAllDirectors() {
-    const all = await db.query(
-        "SELECT * FROM directors"
-    );
+export async function getAllDirectors(query) {
+    let sql = `SELECT * FROM directors`;
 
-    return all.rows;
+    const values = [];
+
+    if (query.search) {
+        values.push(`%${query.search}%`);
+        sql += ` WHERE CONCAT(director_firstname, ' ', director_lastname) ILIKE $1`;
+    }
+
+    // Total count
+    const countSql = sql.replace("SELECT *", "SELECT COUNT(*) AS total");
+
+    const countResult = await db.query(countSql, values);
+
+    const total = Number(countResult.rows[0].total);
+
+    // Sortering
+    sql += ` ORDER BY director_firstname ${query.order}, director_lastname ${query.order}, id ASC`;
+
+    // Pagination
+    const offset = (query.page - 1) * query.limit;
+
+    values.push(query.limit);
+    sql += ` LIMIT $${values.length}`;
+
+    values.push(offset);
+    sql += ` OFFSET $${values.length}`;
+
+    const all = await db.query(sql, values);
+
+    return {
+        data: all.rows,
+        total: total
+    };
 }
 
 // Get a director by ID

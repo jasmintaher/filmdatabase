@@ -1,14 +1,26 @@
 import * as actorsRepository from "../repositories/actors.repository.js";
 import * as filmsRepository from "../repositories/films.repository.js";
-import { actorDTO } from "../dto/actors.dto.js";
+import { actorDTO, actorQueryDTO } from "../dto/actors.dto.js";
 import { idDTO } from "../dto/common.dto.js";
 import { validateBirthYear } from "../utils/validation.js";
 
 // Get all actors
 export async function getAllActors(req, res) {
-    const all = await actorsRepository.getAllActors();
+    const query = actorQueryDTO.parse(req.query);
 
-    res.status(200).json(all);
+    const all = await actorsRepository.getAllActors(query);
+
+    const totalPages = Math.ceil(all.total / query.limit);
+
+    res.status(200).json({
+        data: all.data,
+        pagination: {
+            page: query.page,
+            limit: query.limit,
+            total: all.total,
+            totalPages: totalPages
+        }
+    });
 }
 
 // Get an actor by ID

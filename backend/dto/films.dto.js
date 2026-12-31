@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { idDTO, searchDTO, orderDTO, pageDTO, limitDTO } from "./common.dto.js";
 
 // FILMS
 export const filmDTO = z.object({
@@ -20,4 +21,15 @@ export const filmActorDTO = z.object({
 // FILM-GENRE RELATIONS
 export const filmGenreDTO = z.object({
     genre_id: z.number().int().positive()
+});
+
+
+// QUERY PARAMETERS
+export const filmQueryDTO = z.object({
+    search: searchDTO,
+    genre: idDTO.optional(),
+    sort: z.enum(["film_title", "release_year", "runtime"]).default("film_title"),
+    order: orderDTO,
+    page: pageDTO,
+    limit: limitDTO
 });

@@ -1,12 +1,41 @@
 import db from "../db.js";
 
 // Get all actors
-export async function getAllActors() {
-    const all = await db.query(
-        "SELECT * FROM actors"
-    );
+export async function getAllActors(query) {
+    let sql = `SELECT * FROM actors`;
 
-    return all.rows;
+    const values = [];
+
+    if (query.search) {
+        values.push(`%${query.search}%`);
+        sql += ` WHERE CONCAT(actor_firstname, ' ', actor_lastname) ILIKE $1`;
+    }
+
+    // Total count
+    const countSql = sql.replace("SELECT *", "SELECT COUNT(*) AS total");
+
+    const countResult = await db.query(countSql, values);
+
+    const total = Number(countResult.rows[0].total);
+
+    // Sortering
+    sql += ` ORDER BY actor_firstname ${query.order}, actor_lastname ${query.order}, id ASC`;
+
+    // Pagination
+    const offset = (query.page - 1) * query.limit;
+
+    values.push(query.limit);
+    sql += ` LIMIT $${values.length}`;
+
+    values.push(offset);
+    sql += ` OFFSET $${values.length}`;
+
+    const all = await db.query(sql, values);
+
+    return {
+        data: all.rows,
+        total: total
+    };
 }
 
 // Get an actor by ID
@@ -37,7 +66,7 @@ export async function createActor(actorData) {
             actorData.actor_portrait
         ]
     );
-    
+
     return createResult.rows[0];
 }
 

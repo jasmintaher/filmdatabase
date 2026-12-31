@@ -1,15 +1,27 @@
 import * as filmsRepository from "../repositories/films.repository.js";
 import * as directorsRepository from "../repositories/directors.repository.js";
 import * as actorsRepository from "../repositories/actors.repository.js";
-import { filmDTO, filmActorDTO, filmGenreDTO } from "../dto/films.dto.js";
+import { filmDTO, filmActorDTO, filmGenreDTO, filmQueryDTO } from "../dto/films.dto.js";
 import { idDTO } from "../dto/common.dto.js";
 import { validateBirthYear } from "../utils/validation.js";
 
 // Get all films
 export async function getAllFilms(req, res) {
-    const all = await filmsRepository.getAllFilms();
+    const query = filmQueryDTO.parse(req.query);
 
-    res.status(200).json(all);
+    const all = await filmsRepository.getAllFilms(query);
+
+    const totalPages = Math.ceil(all.total / query.limit);
+
+    res.status(200).json({
+        data: all.data,
+        pagination: {
+            page: query.page,
+            limit: query.limit,
+            total: all.total,
+            totalPages: totalPages
+        }
+    });
 }
 
 // Get a film by ID
@@ -26,7 +38,7 @@ export async function getFilmById(req, res) {
     const director = one.film_director_id
         ? await directorsRepository.getDirectorById(one.film_director_id)
         : null;
-        
+
     const actors = await filmsRepository.getActorsByFilmId(id);
     const genres = await filmsRepository.getGenresByFilmId(id);
 
@@ -65,7 +77,7 @@ export async function getFilmsByActorId(id) {
 // Create a new film
 export async function createFilm(req, res) {
     const filmData = filmDTO.parse(req.body);
-    
+
     // Validate director's birth year
     if (filmData.film_director_id) {
         const director = await directorsRepository.getDirectorById(
@@ -228,7 +240,7 @@ export async function getGenresByFilmId(req, res) {
 // Add a genre to a film
 export async function addGenreToFilm(req, res) {
     const filmId = idDTO.parse(req.params.id);
-    
+
     const genreData = filmGenreDTO.parse(req.body);
     const genreId = genreData.genre_id;
 

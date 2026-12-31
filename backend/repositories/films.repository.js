@@ -1,12 +1,63 @@
 import db from "../db.js";
 
 // Get all films
-export async function getAllFilms() {
-    const all = await db.query(
-        "SELECT * FROM films"
-    );
+export async function getAllFilms(query) {
+    let sql = `SELECT films.* FROM films`;
 
-    return all.rows;
+    const values = [];
+    const conditions = [];
+
+    if (query.genre) {
+        sql += ` INNER JOIN film_genres
+            ON films.id = film_genres.film_id`;
+
+        values.push(query.genre);
+
+        conditions.push(`film_genres.genre_id = $${values.length}`);
+    }
+
+    if (query.search) {
+        values.push(`%${query.search}%`);
+
+        conditions.push(`films.film_title ILIKE $${values.length}`);
+    }
+
+    if (conditions.length > 0) {
+        const whereConditions = conditions.join(" AND ");
+
+        sql += ` WHERE ${whereConditions}`;
+    }
+
+    // Total count
+    const countSql = sql.replace("SELECT films.*", "SELECT COUNT(*) AS total");
+
+    const countResult = await db.query(countSql, values);
+
+    const total = Number(countResult.rows[0].total);
+
+    console.log(countSql);
+    console.log(countResult.rows);
+    console.log(total);
+
+    // Sorting
+    sql += ` ORDER BY films.${query.sort} ${query.order} NULLS LAST, films.id ASC`;
+
+    // Pagination
+    const offset = (query.page - 1) * query.limit;
+
+    values.push(query.limit);
+    sql += ` LIMIT $${values.length}`;
+
+    values.push(offset);
+    sql += ` OFFSET $${values.length}`;
+
+
+    const all = await db.query(sql, values);
+
+    return {
+        data: all.rows,
+        total: total
+    };
 }
 
 // Get a film by ID

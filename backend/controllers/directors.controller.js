@@ -1,14 +1,26 @@
 import * as directorsRepository from "../repositories/directors.repository.js";
 import * as filmsRepository from "../repositories/films.repository.js";
-import { directorDTO } from "../dto/directors.dto.js";
+import { directorDTO, directorQueryDTO } from "../dto/directors.dto.js";
 import { idDTO } from "../dto/common.dto.js";
 import { validateBirthYear } from "../utils/validation.js";
 
 // Get all directors
 export async function getAllDirectors(req, res) {
-    const all = await directorsRepository.getAllDirectors();
+    const query = directorQueryDTO.parse(req.query);
 
-    res.status(200).json(all);
+    const all = await directorsRepository.getAllDirectors(query);
+
+    const totalPages = Math.ceil(all.total / query.limit);
+
+    res.status(200).json({
+        data: all.data,
+        pagination: {
+            page: query.page,
+            limit: query.limit,
+            total: all.total,
+            totalPages: totalPages
+        }
+    });
 }
 
 // Get a director by ID
