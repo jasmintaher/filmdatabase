@@ -1,6 +1,7 @@
 import * as z from "zod";
 
 export default function errorHandler(err, req, res, next) {
+    console.error(err);
 
     // Zod validation errors
     if (err instanceof z.ZodError) {
