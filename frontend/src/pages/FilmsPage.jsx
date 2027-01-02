@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getAllFilms } from "../api/films.api.js";
+import FilmCard from "../components/FilmCard.jsx";
 
 export default function FilmsPage() {
   const [films, setFilms] = useState([]);
@@ -13,10 +14,14 @@ export default function FilmsPage() {
     fetchFilms();
   }, []);
 
-  return(
+  return (
     <>
       <h1>All Films</h1>
-      <p>{JSON.stringify(films)}</p>
+      <div className="films-grid">
+        {films.map((film) => (
+          <FilmCard key={film.id} film={film} />
+        ))}
+      </div>
     </>
   )
 }

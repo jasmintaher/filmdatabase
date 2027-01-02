@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router";
+import { Routes, Route, Navigate } from "react-router";
 import Layout from "./components/Layout.jsx";
 
 // PAGES
@@ -14,7 +14,8 @@ export default function App() {
         <Routes>
             <Route element={<Layout />}>
                 {/* Films routes */}
-                <Route path="/" element={<FilmsPage />} />
+                <Route path="/" element={<Navigate to="/films" replace />} />
+                <Route path="/films" element={<FilmsPage />} />
                 <Route path="/films/:id" element={<FilmDetailsPage />} />
                 {/* Actors routes */}
                 <Route path="/actors" element={<Actorspage />} />
