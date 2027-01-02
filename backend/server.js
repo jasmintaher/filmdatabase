@@ -14,6 +14,10 @@ import errorHandler from "./errorhandling/errorhandler.js";
 const app = express();
 app.use(cors());
 app.use(express.json()); // parse JSON bodies, gør det muligt at modtage JSON
+
+// Gør statiske filer tilgængelige for frontenden
+app.use("/images", express.static("backend/images"));
+
 const port = 3000;
 
 // DIRECTORS Routes
